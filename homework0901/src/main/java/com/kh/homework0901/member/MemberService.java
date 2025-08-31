@@ -13,7 +13,6 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
 
-
     public Long insert(MemberDto dto) {
         MemberEntity e = MemberEntity.from(dto);
         memberRepository.insert(e);
@@ -30,7 +29,6 @@ public class MemberService {
         return e.getNo();
     }
 
-
     @Transactional(readOnly = true)
     public MemberDto login(MemberDto dto) {
         MemberEntity e = memberRepository.findByUserId(dto.getUserId());
@@ -46,7 +44,9 @@ public class MemberService {
     @Transactional(readOnly = true)
     public MemberDto findMemberByNo(Long no) {
         MemberEntity e = memberRepository.findByNo(no);
-        if (e == null || "Y".equals(e.getDelYn())) throw new MemberException("[MEMBER-404]");
+        if (e == null || "Y".equals(e.getDelYn())) {
+            throw new MemberException("[MEMBER-404] 회원을 찾을 수 없습니다.");
+        }
         return MemberDto.from(e);
     }
 
@@ -56,16 +56,24 @@ public class MemberService {
     }
 
     public void update(MemberDto dto, Long loginNo) {
-        if (!dto.getNo().equals(loginNo)) throw new MemberException("[MEMBER-403]");
+        if (!dto.getNo().equals(loginNo)) {
+            throw new MemberException("[MEMBER-403] 수정 권한이 없습니다.");
+        }
         MemberEntity e = memberRepository.findByNo(dto.getNo());
-        if (e == null) throw new MemberException("[MEMBER-404]");
+        if (e == null || "Y".equals(e.getDelYn())) {
+            throw new MemberException("[MEMBER-404] 회원을 찾을 수 없습니다.");
+        }
         e.update(dto);
     }
 
     public void delete(Long no, Long loginNo) {
-        if (!no.equals(loginNo)) throw new MemberException("[MEMBER-403]");
+        if (!no.equals(loginNo)) {
+            throw new MemberException("[MEMBER-403] 삭제 권한이 없습니다.");
+        }
         MemberEntity e = memberRepository.findByNo(no);
-        if (e == null) throw new MemberException("[MEMBER-404]");
+        if (e == null) {
+            throw new MemberException("[MEMBER-404] 회원을 찾을 수 없습니다.");
+        }
         e.delete();
     }
 }

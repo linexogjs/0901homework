@@ -18,7 +18,8 @@ public class CertificateService {
 
     public Long insert(CertificateDto dto, Long loginMemberNo) {
         MemberEntity member = memberRepository.findByNo(loginMemberNo);
-        if (member == null) throw new CertificateException("[CERT-401]");
+        if (member == null)
+            throw new CertificateException("[CERT-401] 로그인 후 이용 가능합니다.");
         CertificateEntity e = CertificateEntity.from(dto, member);
         certificateRepository.insert(e);
         return e.getNo();
@@ -27,7 +28,8 @@ public class CertificateService {
     @Transactional(readOnly = true)
     public CertificateDto findCertificateByNo(Long no) {
         CertificateEntity e = certificateRepository.findCertificateByNo(no);
-        if (e == null || "Y".equals(e.getDelYn())) throw new CertificateException("[CERT-404]");
+        if (e == null || "Y".equals(e.getDelYn()))
+            throw new CertificateException("[CERT-404] 자격증 항목을 찾을 수 없습니다.");
         return CertificateDto.from(e);
     }
 
@@ -39,15 +41,26 @@ public class CertificateService {
 
     public void updateCertificate(CertificateDto dto, Long loginMemberNo) {
         CertificateEntity e = certificateRepository.findCertificateByNo(dto.getNo());
-        if (e == null) throw new CertificateException("[CERT-404]");
-        if (!e.getMember().getNo().equals(loginMemberNo)) throw new CertificateException("[CERT-403]");
+        if (e == null)
+            throw new CertificateException("[CERT-404] 자격증 항목을 찾을 수 없습니다.");
+        if (!e.getMember().getNo().equals(loginMemberNo))
+            throw new CertificateException("[CERT-403] 수정/삭제 권한이 없습니다.");
         e.update(dto);
     }
 
     public void deleteCertificateByNo(Long no, Long loginMemberNo) {
         CertificateEntity e = certificateRepository.findCertificateByNo(no);
-        if (e == null) throw new CertificateException("[CERT-404]");
-        if (!e.getMember().getNo().equals(loginMemberNo)) throw new CertificateException("[CERT-403]");
+        if (e == null)
+            throw new CertificateException("[CERT-404] 자격증 항목을 찾을 수 없습니다.");
+        if (!e.getMember().getNo().equals(loginMemberNo))
+            throw new CertificateException("[CERT-403] 수정/삭제 권한이 없습니다.");
         e.delete();
     }
+
+    @Transactional(readOnly = true)
+    public List<CertificateDto> findCertificateAllByMemberNo(Long memberNo) {
+        return certificateRepository.findCertificateAllByMember(memberNo)
+                .stream().map(CertificateDto::from).toList();
+    }
+
 }
